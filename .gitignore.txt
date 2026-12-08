@@ -1,8 +1,8 @@
-echo win_venv/
-echo env/
-echo venv/
-echo virtualenv*
-echo __pycache__/
-echo *.pyc
-echo .vscode/
-echo tmp/
+win_venv/
+env/
+venv/
+virtualenv*
+__pycache__/
+*.pyc
+.vscode/
+tmp/
