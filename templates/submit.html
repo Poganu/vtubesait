@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-box">
+    <h2>Предложить событие в газету</h2>
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>Заголовок новости</label>
+            <input type="text" name="title" placeholder="Например: Новый арт или клип..." required>
+        </div>
+        <div class="form-group">
+            <label>Рубрика (Тег)</label>
+            <select name="tag">
+                <option value="Дебют / Редебют">Дебют / Редебют</option>
+                <option value="Коллаб / Ивент">Коллаб / Ивент</option>
+                <option value="Драма / Инсайд">Драма / Инсайд</option>
+                <option value="Мемы и клипы">Мемы и клипы</option>
+                <option value="Эксклюзив">Эксклюзив</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Загрузить файлы (Можно выбрать сразу несколько фото или видео)</label>
+            <input type="file" name="video_file" accept="image/*,video/*" multiple>
+            <small style="color: var(--muted-text);">Зажимайте Ctrl для выбора нескольких файлов. Поддерживаются PNG, JPG, GIF, WebP, MP4, WebM.</small>
+        </div>
+        <div class="form-group">
+            <label>Суть события / описание</label>
+            <textarea name="content" rows="5" placeholder="Опиши новость..." required></textarea>
+        </div>
+        <div class="form-group">
+            <label>Ссылка на источник или автора (необязательно)</label>
+            <input type="url" name="source_link" placeholder="https://...">
+        </div>
+        <button type="submit" class="btn">Отправить на проверку</button>
+    </form>
+</div>
+{% endblock %}

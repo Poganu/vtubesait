@@ -1,0 +1,17 @@
+Options +ExecCGI
+AddHandler wsgi-script .wsgi
+
+RewriteEngine On
+
+# Не трогать статику
+RewriteCond %{REQUEST_URI} ^/static/ [OR]
+RewriteCond %{REQUEST_URI} ^/uploads/
+RewriteRule ^ - [L]
+
+# Отдавать существующие файлы
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Все остальное в Flask
+RewriteRule ^(.*)$ /index.wsgi/$1 [QSA,PT,L]

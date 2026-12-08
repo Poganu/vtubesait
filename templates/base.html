@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ site_title }} — Новости VTuber индустрии</title>
+    <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .article-card, .article-content, .submission-item, .profile-bio, h1, h2, h3, p {
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            word-break: break-word;
+            max-width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        if (localStorage.getItem('theme') !== 'light') {
+            document.body.classList.add('dark-theme');
+            if (!localStorage.getItem('theme')) {
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+    </script>
+
+    <div class="container">
+        <header>
+            <div class="top-meta">
+                <span>Спецвыпуск • Виртуальная хроника</span>
+                <span>Только проверенные инсайды и события</span>
+            </div>
+            <a href="{{ url_for('index') }}" class="site-title">{{ site_title }}</a>
+            <p class="subtitle">Главная газета о жизни, дебютах и драмах втуб-стримеров</p>
+        </header>
+
+        <nav>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="btn">Главная</a>
+                <a href="{{ url_for('profiles_list') }}" class="btn">👥 Авторы и читатели</a>
+                <a href="{{ url_for('submit_news') }}" class="btn">+ Предложить новость</a>
+                <a href="{{ tg_link }}" target="_blank" class="btn btn-tg">Наш Telegram-канал ↗</a>
+            </div>
+
+            <div class="user-links">
+                <button id="theme-toggle" class="btn" title="Переключить тему">☀️ День</button>
+
+                {% if current_user %}
+                    <span>
+                        Читатель: 
+                        <a href="{{ url_for('profile', username=current_user['username']) }}" style="color: inherit; text-decoration: none; font-weight: bold;">
+                            {{ current_user['username'] }}
+                        </a>
+                    </span>
+                    
+                    {% if current_user['is_admin'] or current_user['is_editor'] %}
+                        <a href="{{ url_for('admin_panel') }}" class="btn" style="position: relative;">
+                            Редакция 
+                            <span id="pending-badge" style="background: var(--accent); color: white; border-radius: 50%; padding: 1px 6px; font-size: 0.75rem; font-weight: bold; margin-left: 4px; vertical-align: middle; {% if pending_count == 0 %}display: none;{% endif %}">{{ pending_count }}</span>
+                        </a>
+                        <span class="btn" style="cursor: default; font-size: 0.85rem; padding: 6px 10px;" title="Статистика посещений (видна только редакции)">
+                            🟢 {{ online_count }} | 👀 {{ total_visits }}
+                        </span>
+                    {% endif %}
+                    
+                    <a href="{{ url_for('logout') }}" class="btn">Выйти</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn">Войти</a>
+                    <a href="{{ url_for('register') }}" class="btn">Регистрация</a>
+                {% endif %}
+            </div>
+        </nav>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for msg in messages %}
+                        <div class="flash">{{ msg }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        const toggleBtn = document.getElementById('theme-toggle');
+        
+        function updateButtonText() {
+            if (document.body.classList.contains('dark-theme')) {
+                toggleBtn.textContent = '☀️ День';
+            } else {
+                toggleBtn.textContent = '🌙 Ночь';
+            }
+        }
+
+        updateButtonText();
+
+        toggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateButtonText();
+        });
+    </script>
+
+    <canvas id="snowflake-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999;"></canvas>
+    <script>
+        const canvas = document.getElementById('snowflake-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        let mouse = { x: -1000, y: -1000, radius: 140 };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+
+            if (Math.random() < 0.8) {
+                fogParticles.push({
+                    x: mouse.x + (Math.random() - 0.5) * 20,
+                    y: mouse.y + (Math.random() - 0.5) * 20,
+                    vx: (Math.random() - 0.5) * 0.2,
+                    vy: (Math.random() - 0.5) * 0.2,
+                    radius: Math.random() * 18 + 10,
+                    alpha: 0.06
+                });
+            }
+        });
+
+        window.addEventListener('mouseout', () => {
+            mouse.x = -1000;
+            mouse.y = -1000;
+        });
+
+        const fogParticles = [];
+        const particles = [];
+        const particleCount = Math.floor(window.innerWidth / 20);
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: Math.random() * 0.6 + 0.2,
+                radius: Math.random() * 4 + 4,
+                rotation: Math.random() * Math.PI,
+                vRot: (Math.random() - 0.5) * 0.015
+            });
+        }
+
+        function drawSnowflake(x, y, r, rotation, alpha) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rotation);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            for (let i = 0; i < 3; i++) {
+                ctx.rotate(Math.PI / 3);
+                ctx.moveTo(-r, 0);
+                ctx.lineTo(r, 0);
+                ctx.moveTo(r * 0.6, -r * 0.2);
+                ctx.lineTo(r, 0);
+                ctx.lineTo(r * 0.6, r * 0.2);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = fogParticles.length - 1; i >= 0; i--) {
+                let fp = fogParticles[i];
+                fp.x += fp.vx;
+                fp.y += fp.vy;
+                fp.alpha -= 0.007;
+
+                if (fp.alpha <= 0) {
+                    fogParticles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.beginPath();
+                let grad = ctx.createRadialGradient(fp.x, fp.y, 0, fp.x, fp.y, fp.radius);
+                grad.addColorStop(0, `rgba(255, 255, 255, ${fp.alpha})`);
+                grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.fillStyle = grad;
+                ctx.arc(fp.x, fp.y, fp.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            const container = document.querySelector('.container');
+            let rect = container ? container.getBoundingClientRect() : null;
+
+            for (let i = 0; i < particles.length; i++) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rotation += p.vRot;
+
+                if (p.y > canvas.height + 10) {
+                    p.y = -10;
+                    p.x = Math.random() * canvas.width;
+                }
+                if (p.x > canvas.width) p.x = 0;
+                if (p.x < 0) p.x = canvas.width;
+
+                let isInsideContainer = false;
+                if (rect) {
+                    let padding = 10;
+                    if (p.x >= rect.left - padding && p.x <= rect.right + padding &&
+                        p.y >= rect.top - padding && p.y <= rect.bottom + padding) {
+                        isInsideContainer = true;
+                    }
+                }
+
+                if (isInsideContainer) continue;
+
+                drawSnowflake(p.x, p.y, p.radius, p.rotation, 0.4);
+
+                let dxMouse = mouse.x - p.x;
+                let dyMouse = mouse.y - p.y;
+                let distMouse = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse);
+
+                if (distMouse < mouse.radius) {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(mouse.x, mouse.y);
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${(1 - distMouse / mouse.radius) * 0.4})`;
+                    ctx.lineWidth = 0.5;
+                    ctx.stroke();
+                }
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    let p2 = particles[j];
+                    if (rect && p2.x >= rect.left - 10 && p2.x <= rect.right + 10 &&
+                        p2.y >= rect.top - 10 && p2.y <= rect.bottom + 10) {
+                        continue;
+                    }
+
+                    let dx = p.x - p2.x;
+                    let dy = p.y - p2.y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 80) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(255, 255, 255, ${0.1 * (1 - dist / 80)})`;
+                        ctx.lineWidth = 0.4;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+
+    {% if current_user and (current_user['is_admin'] or current_user['is_editor']) %}
+<script>
+    setInterval(async () => {
+        try {
+            let response = await fetch('/api/pending_count');
+            if (response.ok) {
+                let data = await response.json();
+                let badge = document.getElementById('pending-badge');
+                if (badge) {
+                    if (data.count > 0) {
+                        badge.textContent = data.count;
+                        badge.style.display = 'inline-block';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                }
+            }
+        } catch (e) {
+            console.error('Ошибка при обновлении счетчика заявок', e);
+        }
+    }, 5000); 
+</script>
+{% endif %}
+
+<script>
+    document.addEventListener('change', function(e) {
+        if (e.target && e.target.type === 'file') {
+            const input = e.target;
+            const files = input.files;
+            
+            const parentGroup = input.closest('.form-group') || input.parentElement;
+            let previewBox = parentGroup.querySelector('.live-file-preview');
+            
+            if (!previewBox) {
+                previewBox = document.createElement('div');
+                previewBox.className = 'live-file-preview';
+                previewBox.style.marginTop = '10px';
+                previewBox.style.display = 'flex';
+                previewBox.style.flexWrap = 'wrap';
+                previewBox.style.gap = '10px';
+                parentGroup.appendChild(previewBox);
+            }
+            
+            previewBox.innerHTML = '';
+            
+            if (files && files.length > 0) {
+                Array.from(files).forEach(file => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            const img = document.createElement('img');
+                            img.src = event.target.result;
+                            img.style.cssText = 'max-height: 150px; max-width: 100%; border-radius: 6px; border: 2px solid var(--border); box-shadow: 2px 2px 0px var(--border);';
+                            previewBox.appendChild(img);
+                        }
+                        reader.readAsDataURL(file);
+                    } else if (file.type.startsWith('video/')) {
+                        const videoUrl = URL.createObjectURL(file);
+                        const video = document.createElement('video');
+                        video.controls = true;
+                        video.src = videoUrl;
+                        video.style.cssText = 'max-height: 160px; max-width: 100%; border-radius: 6px; border: 2px solid var(--border); background: #000;';
+                        previewBox.appendChild(video);
+                    }
+                });
+            }
+        }
+    });
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const voteButtons = document.querySelectorAll('.vote-btn');
+    
+    voteButtons.forEach(btn => {
+        btn.addEventListener('click', async function(e) {
+            e.preventDefault();
+            const articleId = this.getAttribute('data-id');
+            const type = this.getAttribute('data-type');
+            
+            // Анимация нажатия
+            this.style.transform = 'scale(0.9)';
+            setTimeout(() => this.style.transform = 'scale(1)', 100);
+
+            try {
+                const response = await fetch(`/api/like/${articleId}/${type}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                
+                if (response.status === 401) {
+                    alert('Пожалуйста, войдите в аккаунт, чтобы оценивать!');
+                    window.location.href = '/login';
+                    return;
+                }
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    // Находим родительский блок, чтобы изменить обе кнопки
+                    const parent = this.closest('article') || this.closest('.article-footer').parentElement;
+                    const likeCount = parent.querySelector('.like-count');
+                    const dislikeCount = parent.querySelector('.dislike-count');
+                    const likeIcon = parent.querySelector('.like-icon');
+                    const dislikeIcon = parent.querySelector('.dislike-icon');
+                    
+                    // Обновляем цифры
+                    if (likeCount) likeCount.textContent = data.likes;
+                    if (dislikeCount) dislikeCount.textContent = data.dislikes;
+                    
+                    // Обновляем иконки в зависимости от текущего действия
+                    if (data.current_action === 'like') {
+                        likeIcon.textContent = '❤️'; // Красное сердечко
+                        dislikeIcon.textContent = '👎'; // Обычный дизлайк
+                    } else if (data.current_action === 'dislike') {
+                        likeIcon.textContent = '🤍'; // Белое сердечко
+                        dislikeIcon.textContent = '👎'; // Дизлайк (можно сделать красным, если хотите)
+                    } else {
+                        // Голос убран
+                        likeIcon.textContent = '🤍';
+                        dislikeIcon.textContent = '👎';
+                    }
+                }
+            } catch (error) {
+                console.error('Ошибка при оценке:', error);
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>

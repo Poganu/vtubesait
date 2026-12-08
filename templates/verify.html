@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-box">
+    <h2>Подтверждение почты</h2>
+    <p style="margin-bottom: 15px; font-size: 0.95rem; color: var(--muted-text);">
+        Мы отправили код подтверждения на ваш email. Введите полученный код ниже (для удобства тестирования код также выводится вверху страницы в уведомлении).
+    </p>
+    <form method="POST">
+        <div class="form-group">
+            <label>Код подтверждения</label>
+            <input type="text" name="code" required placeholder="Введите 4 цифры" maxlength="6" style="text-align: center; font-size: 1.2rem; letter-spacing: 3px;">
+        </div>
+        <button type="submit" class="btn">Подтвердить</button>
+    </form>
+</div>
+{% endblock %}

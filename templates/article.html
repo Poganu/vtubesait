@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="article-detail-page">
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('index') }}" class="btn">← Вернуться к списку газеты</a>
+    </div>
+
+    <article class="article-card" style="padding: 30px; overflow-wrap: break-word; word-break: break-word;">
+        <div>
+            <span class="article-tag">#{{ article['tag'] }}</span>
+            <h1 style="font-family: 'Playfair Display', serif; font-size: 2.2rem; line-height: 1.25; margin: 10px 0 15px 0; border-bottom: 2px solid var(--border); padding-bottom: 12px; overflow-wrap: break-word; word-break: break-word;">
+                {{ article['title'] }}
+            </h1>
+            Опубликовал: 
+            <a href="{{ url_for('profile', username=article['author']) }}" style="color: inherit; text-decoration: none;">
+                <b>{{ article['author'] }}</b>
+            </a>
+            {% if article['author_is_official'] %}
+                <span class="verified-badge" title="Официальная персона">✓</span>
+            {% endif %}
+            
+            {% if article['embed_video'] %}
+                {% if article['video_type'] == 'youtube' %}
+                    <div class="video-container" style="margin: 20px 0;">
+                        <iframe src="{{ article['embed_video'] }}" allowfullscreen></iframe>
+                    </div>
+                {% elif article['video_type'] == 'local_video' %}
+                    <div class="video-container" style="margin: 20px 0;">
+                        <video controls preload="metadata" style="width:100%; max-height:400px; background:#000; border-radius:8px;">
+                            <source src="{{ url_for('static', filename=article['embed_video']) }}" type="video/mp4">
+                            Ваш браузер не поддерживает видеоэлемент.
+                        </video>
+                    </div>
+                {% elif article['video_type'] == 'local_image' %}
+                    <div style="margin: 15px 0; text-align: center;">
+                        <img src="{{ url_for('static', filename=article['embed_video']) }}" alt="Иллюстрация" style="max-height: 500px; max-width: 100%; width: auto; height: auto; display: block; margin: 0 auto; border-radius: 8px;">
+                    </div>
+                {% elif article['video_type'] == 'twitch_link' %}
+                    <div style="border: 1px dashed var(--border); padding: 20px; text-align: center; margin: 20px 0; background: var(--input-bg);">
+                        <p style="margin-bottom: 10px; font-weight: bold; font-size: 1.1rem;">🎥 Клип с Twitch</p>
+                        <a href="{{ article['embed_video'] }}" target="_blank" class="btn btn-tg" style="display: inline-block; text-decoration: none; padding: 10px 20px;">
+                            Смотреть клип на Twitch ↗
+                        </a>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            {% if article['content'] %}
+                <div class="article-content" style="font-size: 1.1rem; line-height: 1.8; margin-top: 20px; white-space: pre-wrap; overflow-wrap: break-word; word-break: break-word;">
+                    {{ article['content'] }}
+                </div>
+            {% endif %}
+        </div>
+
+<div class="article-footer" style="margin-top: 30px; padding-top: 15px; border-top: 2px dashed var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+    <div>
+        <span style="font-size: 0.9rem; color: var(--muted-text);">Выпуск #{{ article['id'] }}</span>
+        {% if article['source_link'] %}
+            <br><a href="{{ article['source_link'] }}" target="_blank" style="font-size: 0.9rem; color: var(--accent);">Ссылка на источник/автора ↗</a>
+        {% endif %}
+    </div>
+    
+    <!-- Большая кнопка лайка -->
+        <button class="vote-btn like-btn" data-id="{{ article['id'] }}" data-type="like" ...>
+            <span class="like-icon" style="font-size: 1.2rem;">{% if article['user_vote'] == 'like' %}❤️{% else %}🤍{% endif %}</span>
+            <span class="like-count" style="font-weight: bold;">{{ article['likes_count'] }}</span>
+        </button>
+        
+        <button class="vote-btn dislike-btn" data-id="{{ article['id'] }}" data-type="dislike" ...>
+            <span class="dislike-icon" style="font-size: 1.2rem;">{% if article['user_vote'] == 'dislike' %}👎{% else %}👎{% endif %}</span>
+            <span class="dislike-count" style="font-weight: bold;">{{ article['dislikes_count'] }}</span>
+        </button>
+</div>
+    </article>
+
+    <div class="admin-section" style="margin-top: 40px; border-bottom: none;">
+        <h2>💬 Комментарии ({{ comments|length }})</h2>
+
+        {% if current_user %}
+            <form method="POST" action="{{ url_for('add_comment', art_id=article['id']) }}" style="margin-bottom: 30px; margin-top: 20px;">
+                <div class="form-group">
+                    <label>Оставить комментарий (макс. 1000 символов)</label>
+                    <textarea name="content" rows="3" maxlength="1000" placeholder="Ваше мнение о выпуске..." required style="width: 100%; padding: 10px;"></textarea>
+                </div>
+                <button type="submit" class="btn">Отправить комментарий</button>
+            </form>
+        {% else %}
+            <div style="margin: 20px 0; padding: 15px; background: var(--item-bg); border: 2px solid var(--border); box-shadow: 3px 3px 0px var(--border);">
+                <p style="font-style: italic; color: var(--muted-text);">
+                    Чтобы оставлять комментарии, пожалуйста, <a href="{{ url_for('login') }}">войдите в аккаунт</a> или <a href="{{ url_for('register') }}">зарегистрируйтесь</a>. xd
+                </p>
+            </div>
+        {% endif %}
+
+        {% if comments %}
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                {% for com in comments %}
+                    <div style="border: 2px solid var(--border); padding: 15px; background: var(--item-bg); box-shadow: 3px 3px 0px var(--border);">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                {% if com['user_avatar'] %}
+                                    <img src="{{ url_for('static', filename=com['user_avatar']) }}" alt="Аватар" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border);">
+                                {% else %}
+                                    <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--border); color: var(--ink); display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: bold;">
+                                        {{ com['username'][0] | upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <b style="font-size: 0.95rem;">
+                                        <a href="{{ url_for('profile', username=com['username']) }}" style="color: inherit; text-decoration: none;">
+                                            {{ com['username'] }}
+                                        </a>
+                                    </b>
+                                    {% if com['user_is_official'] %}
+                                        <span class="verified-badge" title="Верифицирован">✓</span>
+                                    {% endif %}
+                                    <span style="font-size: 0.8rem; color: var(--muted-text); margin-left: 6px;">
+                                        {% if com['user_is_admin'] %}
+                                            (Админ)
+                                        {% elif com['user_is_editor'] %}
+                                            (Редактор)
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            <span style="font-size: 0.8rem; color: var(--muted-text);">{{ com['created_at'] }}</span>
+                        </div>
+
+                        <p style="white-space: pre-wrap; font-size: 1rem; margin-top: 5px; overflow-wrap: break-word; word-break: break-word;">{{ com['content'] }}</p>
+
+                        {% if current_user and (current_user['id'] == com['user_id'] or current_user['is_admin'] or current_user['is_editor']) %}
+                            <div style="margin-top: 10px; text-align: right;">
+                                <a href="{{ url_for('delete_comment', com_id=com['id']) }}" class="btn btn-reject" style="padding: 2px 8px; font-size: 0.75rem;" onclick="return confirm('Удалить этот комментарий?');">Удалить</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: var(--muted-text); font-style: italic;">Пока нет комментариев. Станьте первыми, кто обсудит этот выпуск! :3</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

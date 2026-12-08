@@ -1,0 +1,495 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap');
+
+.article-text,
+.news-content,
+.card {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+:root {
+    --bg-paper: #f4f0ea;
+    --ink: #1a1a1a;
+    --muted-text: #59554e;
+    --footer-text: #6e6960;
+    
+    --accent: #9e3b43;
+    --accent-hover: #822e35;
+    --border: #2b2925;
+    --border-light: #d1cbc0;
+    --card-bg: #faf8f5;
+    --item-bg: #ffffff;
+    --input-bg: #faf8f5;
+    --flash-bg: #f5f0e1;
+    --flash-text: #2b2925;
+    
+    --btn-bg: #eae3d2;
+    --btn-hover-bg: #ded3bd;  
+    --approve-bg: #cce3c1;
+    --reject-bg: #f5c6cb;
+    --btn-action-text: #1a1a1a;
+}
+
+body.dark-theme {
+    --bg-paper: #121214;
+    --ink: #e0dcd0;
+    --muted-text: #969288;
+    --footer-text: #7d796f;
+    
+    --accent: #d46a71;
+    --accent-hover: #e37f86;
+    --border: #59554e;
+    --border-light: #242321;
+    --card-bg: #18181b;
+    --item-bg: #202024;
+    --input-bg: #161619;
+    --flash-bg: #2b261a;
+    --flash-text: #f0dfb2;
+    
+    --btn-bg: #28282c;
+    --btn-hover-bg: #36363c;
+    --approve-bg: #223825;
+    --reject-bg: #3d1f22;
+    --btn-action-text: #e0dcd0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-paper);
+    background-image: radial-gradient(var(--border-light) 0.8px, transparent 0.8px);
+    background-size: 14px 14px;
+    color: var(--ink);
+    font-family: 'PT Serif', Georgia, serif;
+    line-height: 1.65;
+    padding: 25px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    border: 4px double var(--border);
+    padding: 30px;
+    background-color: var(--card-bg);
+    box-shadow: 8px 8px 0px var(--border);
+}
+
+header {
+    text-align: center;
+    border-bottom: 4px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 25px;
+    position: relative;
+}
+
+header::after {
+    content: "";
+    display: block;
+    border-bottom: 1px solid var(--border);
+    margin-top: 6px;
+}
+
+.top-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    margin-bottom: 18px;
+    color: var(--muted-text);
+    font-weight: bold;
+}
+
+.site-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 6vw, 3rem);
+    max-width: 100%;
+    letter-spacing: 3px;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--ink);
+    box-sizing: border-box;
+    text-decoration: none;
+    line-height: 1.1;
+    display: inline-block;
+}
+
+@media (max-width: 768px) {
+    header {
+        padding: 10px;
+        text-align: center;
+    }
+    .top-meta {
+        font-size: 0.75rem;
+        flex-direction: column;
+        gap: 2px;
+    }
+}
+.subtitle {
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--muted-text);
+    margin-top: 8px;
+    letter-spacing: 0.5px;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 3px double var(--border);
+    margin-bottom: 30px;
+}
+
+.nav-links, .user-links {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+a.btn, button.btn {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    background: var(--btn-bg);
+    color: var(--ink);
+    text-decoration: none;
+    font-family: 'PT Serif', serif;
+    font-weight: bold;
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px var(--border);
+    transition: transform 0.05s ease, background-color 0.15s ease;
+}
+
+a.btn:active, button.btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px var(--border);
+}
+
+a.btn:hover, button.btn:hover {
+    background: var(--btn-hover-bg);
+}
+
+a.btn-tg {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+
+a.btn-tg:hover {
+    background: var(--accent-hover);
+    color: #fff;
+}
+
+.flash-messages {
+    margin-bottom: 20px;
+}
+.flash {
+    padding: 12px 18px;
+    border: 2px solid var(--border);
+    background: var(--flash-bg);
+    color: var(--flash-text);
+    font-weight: bold;
+    box-shadow: 3px 3px 0px var(--border);
+    margin-bottom: 10px;
+}
+
+.newspaper-grid {
+    column-width: 320px;
+    column-gap: 20px;
+}
+
+.article-card {
+    border: 2px solid var(--border);
+    padding: 22px;
+    background: var(--item-bg);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 5px 5px 0px var(--border);
+    position: relative;
+    break-inside: avoid; /* Главное правило: карточка не разрывается между колонками */
+    margin-bottom: 20px; /* Отступ между карточками по вертикали */
+}
+
+.article-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-width: 0 15px 15px 0;
+    border-style: solid;
+    border-color: var(--border) var(--card-bg);
+    box-shadow: -1px 1px 0px var(--border);
+}
+
+.article-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+    justify-content: center;
+}
+
+.article-gallery img,
+.article-gallery video {
+    max-height: 130px; /* Аккуратная максимальная высота */
+    width: auto;
+    max-width: 100%;
+    object-fit: contain; /* Сохраняет пропорции целиком, без обрезки */
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    display: block;
+}
+
+.article-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    border-width: 0 15px 15px 0;
+    border-style: solid;
+    border-color: var(--border) var(--card-bg);
+    box-shadow: -1px 1px 0px var(--border);
+}
+
+.article-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    font-weight: bold;
+    color: var(--accent);
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+    border-bottom: 1px dashed var(--accent);
+    padding-bottom: 2px;
+}
+
+.article-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 10px;
+}
+
+.article-content {
+    font-size: 1.02rem;
+    margin-bottom: 15px;
+    white-space: pre-line;
+    text-align: justify;
+}
+
+.article-footer {
+    font-size: 0.8rem;
+    color: var(--footer-text);
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.article-footer a, .submission-item a {
+    color: var(--accent);
+    font-weight: bold;
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    height: 0;
+    margin: 15px 0;
+    border: 2px solid var(--border);
+    background: #000;
+    box-shadow: 3px 3px 0px var(--border);
+}
+
+.video-container iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.form-box {
+    max-width: 600px;
+    margin: 0 auto;
+    border: 2px solid var(--border);
+    padding: 30px;
+    background: var(--item-bg);
+    box-shadow: 6px 6px 0px var(--border);
+}
+
+.form-box h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    border-bottom: 3px double var(--border);
+    padding-bottom: 8px;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.form-group input, .form-group textarea, .form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    font-family: 'PT Serif', serif;
+    font-size: 1.05rem;
+    background: var(--input-bg);
+    color: var(--ink);
+    box-shadow: inset 2px 2px 0px rgba(0,0,0,0.05);
+}
+
+.admin-section {
+    margin-bottom: 40px;
+    border-bottom: 2px dashed var(--border);
+    padding-bottom: 30px;
+}
+
+.admin-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    border-bottom: 3px double var(--border);
+    padding-bottom: 8px;
+}
+
+.submission-item {
+    border: 2px solid var(--border);
+    padding: 20px;
+    background: var(--item-bg);
+    margin-bottom: 20px;
+    box-shadow: 4px 4px 0px var(--border);
+}
+
+.btn-approve {
+    background: var(--approve-bg) !important;
+    color: var(--btn-action-text) !important;
+}
+
+.btn-reject {
+    background: var(--reject-bg) !important;
+    color: var(--btn-action-text) !important;
+}
+
+/* Стили для профилей и верификационных галочек */
+.verified-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #1da1f2;
+    color: white;
+    border-radius: 50%;
+    width: 15px;
+    height: 15px;
+    font-size: 9px;
+    margin-left: 4px;
+    vertical-align: middle;
+    font-weight: bold;
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 20px;
+}
+
+.profile-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border);
+    background: var(--btn-bg);
+    box-shadow: 3px 3px 0px var(--border);
+}
+
+.profile-info h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    display: flex;
+    align-items: center;
+}
+
+.profile-bio {
+    background: var(--item-bg);
+    padding: 20px;
+    border: 2px solid var(--border);
+    margin-bottom: 30px;
+    box-shadow: 4px 4px 0px var(--border);
+    white-space: pre-wrap;
+}
+
+.article-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.article-gallery img,
+.article-gallery video {
+    width: 100% !important;
+    max-height: 180px !important;
+    object-fit: cover !important;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    display: block;
+}
+
+/* Убираем фиксированные рамки и черные дыры у всех видео на сайте */
+video {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 450px !important;
+    object-fit: contain !important;
+    background: #000;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Если где-то используется класс .video-container, сбрасываем его жесткий 16:9 отступ */
+.video-container {
+    position: relative;
+    width: 100%;
+    height: auto !important;
+    padding-bottom: 0 !important;
+    margin: 15px 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}

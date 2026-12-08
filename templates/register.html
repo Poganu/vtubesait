@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-box">
+    <h2>Регистрация</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>Никнейм (от 3 до 20 символов, только латиница, цифры и _)</label>
+            <input type="text" name="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" title="Только английские буквы, цифры и знак подчеркивания" required placeholder="Твой ник">
+        </div>
+        <div class="form-group">
+            <label>Почта (для связи, необязательно)</label>
+            <input type="email" name="email" placeholder="example@mail.com">
+        </div>
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" name="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn">Зарегистрироваться</button>
+    </form>
+    <p style="margin-top: 15px; font-size: 0.9rem;">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+</div>
+{% endblock %}

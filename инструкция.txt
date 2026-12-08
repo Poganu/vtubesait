@@ -1,0 +1,7 @@
+cd C:\GAMES\public_html
+win_venv\Scripts\activate
+python app.py
+
+cd C:\GAMES\public_html
+win_venv\Scripts\activate
+python bot.py

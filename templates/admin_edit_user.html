@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-box" style="max-width: 600px; margin: 0 auto;">
+    <h2>Редактирование профиля: {{ target_user['username'] }}</h2>
+    
+    <form method="POST" enctype="multipart/form-data" style="margin-top: 20px;">
+        <div class="form-group" style="margin-bottom: 15px; text-align: center;">
+            {% if target_user['avatar'] %}
+                <img src="{{ url_for('static', filename=target_user['avatar']) }}" alt="Аватар" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); margin-bottom: 10px;">
+            {% endif %}
+            <div>
+                <label style="display: block; margin-bottom: 5px;">Заменить аватарку</label>
+                <input type="file" name="avatar" accept="image/*">
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label>Никнейм (от 3 до 20 символов, только латиница)</label>
+            <input type="text" name="username" value="{{ target_user['username'] }}" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" required style="width: 100%; padding: 8px;">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label>Почта (для связи)</label>
+            <input type="email" name="email" value="{{ target_user['email'] or '' }}" style="width: 100%; padding: 8px;">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label>🟣 Ссылка на Twitch</label>
+            <input type="url" name="twitch_link" value="{{ target_user['twitch_link'] or '' }}" placeholder="https://www.twitch.tv/..." style="width: 100%; padding: 8px;">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+            <label>Биография / О себе (макс. 500 символов)</label>
+            <textarea name="bio" rows="4" maxlength="500" style="width: 100%; padding: 8px;">{{ target_user['bio'] or '' }}</textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button type="submit" class="btn">Сохранить изменения</button>
+            <a href="{{ url_for('admin_panel') }}" class="btn" style="background: transparent;">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

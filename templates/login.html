@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-box">
+    <h2>Вход в редакцию</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label>Логин</label>
+            <input type="text" name="username" required placeholder="Ваш никнейм">
+        </div>
+        <div class="form-group">
+            <label>Пароль</label>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn">Войти</button>
+    </form>
+    <p style="margin-top: 15px; font-size: 0.9rem;">Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрироваться</a></p>
+</div>
+{% endblock %}

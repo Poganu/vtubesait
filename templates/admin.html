@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-section">
+    <h2>Заявки от читателей ({{ submissions|length }})</h2>
+    {% if submissions %}
+        {% for sub in submissions %}
+            <div class="submission-item" style="overflow-wrap: break-word; word-break: break-word;">
+                <span class="article-tag">#{{ sub['tag'] }}</span> • От: <b>{{ sub['username'] }}</b> ({{ sub['created_at'] }})
+                <h3>{{ sub['title'] }}</h3>
+
+                {% if sub['video_link'] %}
+                    <div style="margin: 10px 0; padding: 10px; background: var(--input-bg); border: 1px solid var(--border); display: inline-block; max-width: 100%;">
+                        {% if 'uploads/' in sub['video_link'] or not sub['video_link'].startswith('http') %}
+                            <p style="margin-bottom: 5px; font-size: 0.9rem; font-weight: bold;">📎 Прикрепленный файл:</p>
+                            <a href="{{ url_for('static', filename=sub['video_link'].replace('static/', '')) }}" target="_blank">Открыть файл ↗</a>
+                            {% if sub['video_link'].lower().endswith(('png', 'jpg', 'jpeg', 'webp', 'gif')) %}
+                                <div style="margin-top: 8px;">
+                                    <img src="{{ url_for('static', filename=sub['video_link'].replace('static/', '')) }}" alt="Медиа заявки" style="max-height: 120px; max-width: 100%; border-radius: 4px; border: 1px solid var(--border);">
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <p style="font-size: 0.9rem;">🔗 Прикрепленная ссылка: <a href="{{ sub['video_link'] }}" target="_blank">{{ sub['video_link'] }}</a></p>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <p style="margin: 10px 0; white-space: pre-wrap;">{{ sub['content'] }}</p>
+
+                {% if sub['source_link'] %}
+                    <p><a href="{{ sub['source_link'] }}" target="_blank">Ссылка на источник ↗</a></p>
+                {% endif %}
+
+                <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+                    <a href="{{ url_for('approve_submission', sub_id=sub['id']) }}" class="btn btn-approve">✓ Опубликовать в газету</a>
+                    <a href="{{ url_for('edit_submission', sub_id=sub['id']) }}" class="btn" style="background: var(--btn-bg);">✏️ Изменить</a>
+                    <a href="{{ url_for('reject_submission', sub_id=sub['id']) }}" class="btn btn-reject">✕ Отклонить</a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Новых заявок пока нет.</p>
+    {% endif %}
+</div>
+
+<div class="admin-section">
+    <div class="form-box" style="max-width: 100%;">
+        <h2>Написать заметку от себя</h2>
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Заголовок (макс. 100 символов)</label>
+                <input type="text" name="title" maxlength="100" required>
+            </div>
+            <div class="form-group">
+                <label>Рубрика</label>
+                <select name="tag">
+                    <option value="Дебют / Редебют">Дебют / Редебют</option>
+                    <option value="Коллаб / Ивент">Коллаб / Ивент</option>
+                    <option value="Драма / Инсайд">Драма / Инсайд</option>
+                    <option value="Мемы и клипы">Мемы и клипы</option>
+                    <option value="Эксклюзив">Эксклюзив</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Загрузить файл (Фото или Видео)</label>
+                <input type="file" name="video_file" accept="image/*,video/*" multiple>
+            </div>
+            <div class="form-group">
+                <label>Текст заметки {% if current_user['is_admin'] %}(необязательно для админа){% else %}(макс. 5000 символов){% endif %}</label>
+                <textarea name="content" rows="5" maxlength="5000" {% if not current_user['is_admin'] %}required{% endif %}></textarea>
+            </div>
+            <div class="form-group">
+                <label>Ссылка на источник или автора (необязательно)</label>
+                <input type="url" name="source_link" placeholder="https://...">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+                <button type="submit" name="publish" class="btn">Опубликовать сразу</button>
+                <button type="submit" name="save_draft" class="btn" style="background: var(--btn-bg);">💾 Сохранить в черновик</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="admin-section">
+    <h2>📝 Черновики (сохраненные заметки)</h2>
+    {% set drafts = articles | selectattr('status', 'equalto', 'draft') | list %}
+    {% if drafts %}
+        {% for art in drafts %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-light); gap: 10px;">
+                <div style="overflow-wrap: break-word; word-break: break-word;">
+                    <b>{{ art['title'] }}</b> <span style="color: var(--muted-text); font-size: 0.85rem;">(#{{ art['tag'] }})</span>
+                    {% if art['video_link'] %}
+                        <span style="display: inline-block; background: var(--btn-bg); padding: 1px 6px; font-size: 0.75rem; border-radius: 4px; margin-left: 8px; border: 1px solid var(--border);" title="Прикреплен файл или ссылка">
+                            📎 Прикреплено медиа
+                        </span>
+                    {% endif %}
+                </div>
+                <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                    <a href="{{ url_for('publish_draft', art_id=art['id']) }}" class="btn btn-approve" style="padding: 4px 10px; font-size: 0.85rem;">🚀 Выложить</a>
+                    <a href="{{ url_for('edit_article', art_id=art['id']) }}" class="btn" style="padding: 4px 10px; font-size: 0.85rem; background: var(--btn-bg);">✏️ Изменить</a>
+                    <a href="{{ url_for('delete_article', art_id=art['id']) }}" class="btn btn-reject" style="padding: 4px 10px; font-size: 0.85rem;">Удалить</a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="color: var(--muted-text); font-style: italic;">Нет сохраненных черновиков.</p>
+    {% endif %}
+</div>
+
+<div class="admin-section">
+    <h2>Управление опубликованными выпусками</h2>
+    {% set published_arts = articles | rejectattr('status', 'equalto', 'draft') | list %}
+    {% if published_arts %}
+        {% for art in published_arts %}
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-light); gap: 10px;">
+                <div style="overflow-wrap: break-word; word-break: break-word;">
+                    <b>{{ art['title'] }}</b> <span style="color: var(--muted-text); font-size: 0.85rem;">({{ art['created_at'] }})</span>
+                    {% if art['video_link'] %}
+                        <span style="display: inline-block; background: var(--btn-bg); padding: 1px 6px; font-size: 0.75rem; border-radius: 4px; margin-left: 8px; border: 1px solid var(--border);" title="Прикреплен файл или ссылка">
+                            📎 Прикреплено медиа
+                        </span>
+                    {% endif %}
+                </div>
+                <div style="display: flex; gap: 10px; flex-shrink: 0;">
+                    <a href="{{ url_for('edit_article', art_id=art['id']) }}" class="btn" style="padding: 4px 10px; font-size: 0.85rem;">Изменить</a>
+                    <a href="{{ url_for('delete_article', art_id=art['id']) }}" class="btn btn-reject" style="padding: 4px 10px; font-size: 0.85rem;">Удалить</a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p>Пока нет опубликованных статей.</p>
+    {% endif %}
+</div>
+
+{% if current_user and current_user['is_admin'] %}
+<div class="admin-section">
+    <h2>Управление пользователями (Всего: {{ users_list|length }})</h2>
+    
+    {% if users_list %}
+        <div class="form-group" style="margin-bottom: 15px;">
+            <input type="text" id="userSearchInput" placeholder="🔍 Поиск по никнейму или email..." style="width: 100%; padding: 10px;">
+        </div>
+
+        <div>
+            <table id="usersTable" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--border); text-align: left;">
+                        <th style="padding: 8px;">Никнейм</th>
+                        <th style="padding: 8px;">Email</th>
+                        <th style="padding: 8px;">Статус / Роль</th>
+                        <th style="padding: 8px; text-align: right;">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users_list %}
+                    <tr class="user-row" style="border-bottom: 1px solid var(--border-light);">
+                        <td class="username-cell" style="padding: 8px;">
+                            <b><a href="{{ url_for('profile', username=u['username']) }}" target="_blank" style="color: inherit; text-decoration: none;">{{ u['username'] }}</a></b>
+                            {% if u['is_official'] %}
+                                <span class="verified-badge" title="Официальная персона">✓</span>
+                            {% endif %}
+                        </td>
+                        <td class="email-cell" style="padding: 8px;">{{ u['email'] if u['email'] else '(нет почты)' }}</td>
+                        <td style="padding: 8px;">
+                            {% if u['is_banned'] %}
+                                <span style="color: #d32f2f; font-weight: bold;">🚫 Заблокирован</span>
+                            {% elif u['is_admin'] %}
+                                <span style="color: var(--accent); font-weight: bold;">👑 Администратор</span>
+                            {% elif u['is_editor'] %}
+                                <span style="color: #2e7d32; font-weight: bold;">✍️ Редактор</span>
+                            {% else %}
+                                📖 Читатель
+                            {% endif %}
+                        </td>
+                        <td style="padding: 8px; text-align: right;">
+                            {% if u['id'] != current_user['id'] and u['id'] != 1 %}
+                                <div style="display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end;">
+                                    <a href="{{ url_for('admin_edit_user', user_id=u['id']) }}" class="btn" style="padding: 3px 8px; font-size: 0.8rem; background: var(--btn-bg);">
+                                        ✏️ Изменить
+                                    </a>
+                                    <a href="{{ url_for('toggle_ban', user_id=u['id']) }}" class="btn" style="padding: 3px 8px; font-size: 0.8rem; background: {% if u['is_banned'] %}#d8ebd0{% else %}var(--reject-bg){% endif %};">
+                                        {% if u['is_banned'] %}Разбанить{% else %}Забанить{% endif %}
+                                    </a>
+                                    <a href="{{ url_for('toggle_editor', user_id=u['id']) }}" class="btn" style="padding: 3px 8px; font-size: 0.8rem;">
+                                        {% if u['is_editor'] %}Снять ред.{% else %}Редактор{% endif %}
+                                    </a>
+                                    <a href="{{ url_for('toggle_admin', user_id=u['id']) }}" class="btn" style="padding: 3px 8px; font-size: 0.8rem;">
+                                        {% if u['is_admin'] %}Снять админа{% else %}Админ{% endif %}
+                                    </a>
+                                    <a href="{{ url_for('toggle_official', user_id=u['id']) }}" class="btn" style="padding: 3px 8px; font-size: 0.8rem; background: {% if u['is_official'] %}#1da1f2{% else %}var(--btn-bg){% endif %}; color: {% if u['is_official'] %}#fff{% else %}var(--ink){% endif %};">
+                                        {% if u['is_official'] %}Убрать галочку{% else %}Галочка{% endif %}
+                                    </a>
+                                    <a href="{{ url_for('delete_user', user_id=u['id']) }}" onclick="return confirm('Точно удалить аккаунт {{ u['username'] }} навсегда?');" class="btn btn-reject" style="padding: 3px 8px; font-size: 0.8rem; background: #c62828; color: #fff;">
+                                        🗑️
+                                    </a>
+                                </div>
+                            {% else %}
+                                <span style="font-size: 0.8rem; color: var(--muted-text);">(Защищено)</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <script>
+            document.getElementById('userSearchInput').addEventListener('input', function() {
+                let filter = this.value.toLowerCase().trim();
+                let rows = document.querySelectorAll('#usersTable tbody tr.user-row');
+                
+                rows.forEach(row => {
+                    let username = row.querySelector('.username-cell').textContent.toLowerCase();
+                    let email = row.querySelector('.email-cell').textContent.toLowerCase();
+                    
+                    if (username.includes(filter) || email.includes(filter)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        </script>
+    {% else %}
+        <p>Нет зарегистрированных пользователей.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if current_user and current_user['is_admin'] %}
+<div class="admin-section" style="margin-top: 30px; border-top: 2px dashed var(--border); padding-top: 20px;">
+    <h2>🚫 Бан-лист и архив никнеймов заблокированных</h2>
+    
+    {% set banned_users = users_list | selectattr('is_banned', 'equalto', 1) | list %}
+    {% if banned_users %}
+        <div class="form-group" style="margin-bottom: 15px;">
+            <input type="text" id="bannedSearchInput" placeholder="🔍 Поиск по забаненному никнейму или IP..." style="width: 100%; padding: 10px;">
+        </div>
+
+        <div>
+            <table id="bannedTable" style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--border); text-align: left;">
+                        <th style="padding: 8px;">Занятый никнейм</th>
+                        <th style="padding: 8px;">Email</th>
+                        <th style="padding: 8px;">IP-адрес</th>
+                        <th style="padding: 8px; text-align: right;">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in banned_users %}
+                    <tr class="banned-row" style="border-bottom: 1px solid var(--border-light); background: var(--reject-bg);">
+                        <td class="banned-username" style="padding: 8px;">
+                            <b>{{ u['username'] }}</b>
+                        </td>
+                        <td class="banned-email" style="padding: 8px;">{{ u['email'] if u['email'] else '(нет почты)' }}</td>
+                        <td class="banned-ip" style="padding: 8px; font-family: monospace; font-size: 0.85rem;">{{ u['ip_address'] if u['ip_address'] else '(не зафиксирован)' }}</td>
+                        <td style="padding: 8px; text-align: right;">
+                            <a href="{{ url_for('toggle_ban', user_id=u['id']) }}" class="btn" style="padding: 4px 10px; font-size: 0.8rem; background: #d8ebd0; color: #000;">
+                                Разбанить
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <script>
+            document.getElementById('bannedSearchInput').addEventListener('input', function() {
+                let filter = this.value.toLowerCase().trim();
+                let rows = document.querySelectorAll('#bannedTable tbody tr.banned-row');
+                
+                rows.forEach(row => {
+                    let username = row.querySelector('.banned-username').textContent.toLowerCase();
+                    let email = row.querySelector('.banned-email').textContent.toLowerCase();
+                    let ip = row.querySelector('.banned-ip').textContent.toLowerCase();
+                    
+                    if (username.includes(filter) || email.includes(filter) || ip.includes(filter)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        </script>
+    {% else %}
+        <p style="color: var(--muted-text); font-style: italic;">Бан-лист пуст. Никто не заблокирован.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

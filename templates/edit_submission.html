@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-box" style="max-width: 100%;">
+    <h2>Редактировать заявку читателя</h2>
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>Заголовок (макс. 100 символов)</label>
+            <input type="text" name="title" maxlength="100" value="{{ submission['title'] }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Рубрика</label>
+            <select name="tag">
+                <option value="Дебют / Редебют" {% if submission['tag'] == 'Дебют / Редебют' %}selected{% endif %}>Дебют / Редебют</option>
+                <option value="Коллаб / Ивент" {% if submission['tag'] == 'Коллаб / Ивент' %}selected{% endif %}>Коллаб / Ивент</option>
+                <option value="Драма / Инсайд" {% if submission['tag'] == 'Драма / Инсайд' %}selected{% endif %}>Драма / Инсайд</option>
+                <option value="Мемы и клипы" {% if submission['tag'] == 'Мемы и клипы' %}selected{% endif %}>Мемы и клипы</option>
+                <option value="Эксклюзив" {% if submission['tag'] == 'Эксклюзив' %}selected{% endif %}>Эксклюзив</option>
+            </select>
+        </div>
+
+        <div class="form-group" style="background: var(--input-bg); padding: 15px; border: 1px dashed var(--border);">
+            <label style="margin-bottom: 8px;">Прикрепленный файл в заявке:</label>
+            {% if submission['video_link'] %}
+                {% if 'uploads/' in submission['video_link'] or not submission['video_link'].startswith('http') %}
+                    <p style="margin-bottom: 10px; font-size: 0.9rem;">
+                        📁 Загруженный файл: <a href="{{ url_for('static', filename=submission['video_link'].replace('static/', '')) }}" target="_blank">Открыть файл ↗</a>
+                    </p>
+                    {% if submission['video_link'].lower().endswith(('png', 'jpg', 'jpeg', 'webp', 'gif')) %}
+                        <div style="margin-top: 10px;">
+                            <img src="{{ url_for('static', filename=submission['video_link'].replace('static/', '')) }}" alt="Превью" style="max-height: 150px; max-width: 100%; border-radius: 6px; border: 1px solid var(--border);">
+                        </div>
+                    {% endif %}
+                {% endif %}
+
+                <div style="margin-top: 12px; padding: 8px 10px; background: var(--reject-bg); border: 1px solid var(--border); display: inline-block;">
+                    <label style="display: flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; text-transform: none; font-size: 0.9rem; color: var(--btn-action-text);">
+                        <input type="checkbox" name="remove_media" value="1" style="width: auto; box-shadow: none;">
+                        🗑️ Открепить / удалить текущий файл
+                    </label>
+                </div>
+            {% else %}
+                <p style="color: var(--muted-text); font-size: 0.9rem;">Файлы не прикреплены.</p>
+            {% endif %}
+
+            <div style="margin-top: 15px;">
+                <label style="display: block; margin-bottom: 5px;">Заменить файл (оставь пустым, чтобы не менять):</label>
+                <input type="file" name="video_file" accept="image/*,video/*" multiple>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Текст заявки (макс. 5000 символов)</label>
+            <textarea name="content" rows="8" maxlength="5000" required>{{ submission['content'] or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Ссылка на источник или автора</label>
+            <input type="url" name="source_link" value="{{ submission['source_link'] or '' }}" placeholder="https://...">
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button type="submit" class="btn">Сохранить изменения</button>
+            <a href="{{ url_for('admin_panel') }}" class="btn" style="background: transparent;">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

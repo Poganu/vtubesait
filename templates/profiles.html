@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="admin-section">
+    <h2>👥 Авторы и читатели газеты</h2>
+    
+    {% if users %}
+        <div class="newspaper-grid" style="margin-top: 20px;">
+            {% for u in users %}
+                <article class="article-card" style="align-self: start; text-align: center; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        {% if u['avatar'] %}
+                            <img src="{{ url_for('static', filename=u['avatar']) }}" alt="Аватар" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); margin-bottom: 10px;">
+                        {% else %}
+                            <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--border); color: var(--ink); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; font-size: 2rem; font-weight: bold;">
+                                {{ u['username'][0] | upper }}
+                            </div>
+                        {% endif %}
+
+                        <h3 style="margin-bottom: 5px;">
+                            <a href="{{ url_for('profile', username=u['username']) }}" style="color: inherit; text-decoration: none;">
+                                {{ u['username'] }}
+                            </a>
+                            {% if u['is_official'] %}
+                                <span class="verified-badge" title="Официальная персона">✓</span>
+                            {% endif %}
+                        </h3>
+
+                        <p style="color: var(--muted-text); font-size: 0.85rem; margin-bottom: 10px;">
+                            {% if u['is_admin'] %}
+                                👑 Администратор
+                            {% elif u['is_editor'] %}
+                                ✍️ Редактор
+                            {% else %}
+                                📖 Читатель
+                            {% endif %}
+                        </p>
+
+                        {% if u['bio'] %}
+                            <p style="font-size: 0.9rem; color: var(--ink); margin-bottom: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-align: left;">
+                                {{ u['bio'] }}
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <div style="margin-top: 15px;">
+                        <a href="{{ url_for('profile', username=u['username']) }}" class="btn" style="padding: 4px 12px; font-size: 0.85rem; display: inline-block; text-decoration: none;">
+                            Перейти в профиль →
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="text-align: center; padding: 30px;">Пока нет зарегистрированных пользователей.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+venv/
+env/
+win_venv/
+virtualenv*
+__pycache__/
+*.pyc
+.vscode/
