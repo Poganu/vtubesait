@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ site_title }} — Новости VTuber индустрии</title>
+    <title>{{ site_title }} — Новости Twitch и стриминга</title>
     <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/x-icon">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <style>
@@ -32,7 +32,7 @@
                 <span>Только проверенные инсайды и события</span>
             </div>
             <a href="{{ url_for('index') }}" class="site-title">{{ site_title }}</a>
-            <p class="subtitle">Главная газета о жизни, дебютах и драмах втуб-стримеров</p>
+            <p class="subtitle">Главная газета о жизни, дебютах и драмах твич-стримеров</p>
         </header>
 
         <nav>
@@ -40,7 +40,6 @@
                 <a href="{{ url_for('index') }}" class="btn">Главная</a>
                 <a href="{{ url_for('profiles_list') }}" class="btn">👥 Авторы и читатели</a>
                 <a href="{{ url_for('submit_news') }}" class="btn">+ Предложить новость</a>
-                <a href="{{ tg_link }}" target="_blank" class="btn btn-tg">Наш Telegram-канал ↗</a>
             </div>
 
             <div class="user-links">
@@ -367,26 +366,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 const data = await response.json();
                 if (data.status === 'success') {
-                    // Находим родительский блок, чтобы изменить обе кнопки
                     const parent = this.closest('article') || this.closest('.article-footer').parentElement;
                     const likeCount = parent.querySelector('.like-count');
                     const dislikeCount = parent.querySelector('.dislike-count');
                     const likeIcon = parent.querySelector('.like-icon');
                     const dislikeIcon = parent.querySelector('.dislike-icon');
                     
-                    // Обновляем цифры
                     if (likeCount) likeCount.textContent = data.likes;
                     if (dislikeCount) dislikeCount.textContent = data.dislikes;
                     
-                    // Обновляем иконки в зависимости от текущего действия
                     if (data.current_action === 'like') {
-                        likeIcon.textContent = '❤️'; // Красное сердечко
-                        dislikeIcon.textContent = '👎'; // Обычный дизлайк
+                        likeIcon.textContent = '❤️'; 
+                        dislikeIcon.textContent = '👎'; 
                     } else if (data.current_action === 'dislike') {
-                        likeIcon.textContent = '🤍'; // Белое сердечко
-                        dislikeIcon.textContent = '👎'; // Дизлайк (можно сделать красным, если хотите)
+                        likeIcon.textContent = '🤍';
+                        dislikeIcon.textContent = '👎'; 
                     } else {
-                        // Голос убран
                         likeIcon.textContent = '🤍';
                         dislikeIcon.textContent = '👎';
                     }

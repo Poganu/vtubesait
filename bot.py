@@ -1,24 +1,39 @@
+import os
+import json
 import aiohttp
 from datetime import datetime, timezone
 from twitchio.ext import commands
 
-TWITCH_TOKEN = 'oauth:токен'
-CLIENT_ID = 'айди'
-CHANNELS = ['koki_nox','amuukko']
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CONFIG_PATH = os.path.join(BASE_DIR, 'config.json')
+
+with open(CONFIG_PATH, 'r', encoding='utf-8') as f:
+    config = json.load(f)
+
+TWITCH_TOKEN = config['TWITCH_TOKEN']
+CLIENT_ID = config['CLIENT_ID']
+CLIENT_SECRET = config['CLIENT_SECRET']
+CHANNELS = config['CHANNELS']
+
 SITE_API_URL = 'http://localhost:5000/api/twitch/report'
 BOT_API_SECRET = '100900'
 
 
 class ReportBot(commands.Bot):
     def __init__(self):
-        super().__init__(token=TWITCH_TOKEN, prefix='!', initial_channels=CHANNELS)
+        super().__init__(
+            token=TWITCH_TOKEN,
+            client_id=CLIENT_ID,
+            client_secret=CLIENT_SECRET,
+            prefix='!',
+            initial_channels=CHANNELS
+        )
 
     async def event_ready(self):
         print(f'Бот {self.nick} запущен и слушает каналы: {", ".join(CHANNELS)}')
 
     async def get_stream_uptime(self, channel_name: str) -> str:
-        domain = 'api.' + 'twitch.tv'
-        api_endpoint = f'https://{domain}/helix/streams'
+        api_endpoint = 'https://' + 'api.' + 'twitch.tv' + '/helix/streams'
         params = {'user_login': channel_name}
         headers = {
             'Client-ID': CLIENT_ID,
@@ -34,7 +49,8 @@ class ReportBot(commands.Bot):
                     return 'Стрим оффлайн'
 
                 started_at_str = streams[0]['started_at']
-                started_at = datetime.fromisoformat(started_at_str.replace('Z', '+00:00'))
+                started_at = datetime.fromisoformat(
+                    started_at_str.replace('Z', '+00:00'))
                 delta = datetime.now(timezone.utc) - started_at
 
                 total_seconds = int(delta.total_seconds())
