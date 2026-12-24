@@ -1,8 +1,0 @@
-win_venv/
-env/
-venv/
-virtualenv*
-__pycache__/
-*.pyc
-.vscode/
-tmp/
