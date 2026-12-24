@@ -11,6 +11,8 @@ from werkzeug.utils import secure_filename
 
 # from transformers import pipeline
 # from PIL import Image
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg',
+                      'gif', 'webp', 'mp4', 'webm', 'mov'}
 
 # Универсальные пути (работают и локально, и на сервере)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
