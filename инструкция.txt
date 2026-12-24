@@ -1,4 +1,6 @@
 cd C:\GAMES\public_html
+python -m venv win_venv
+pip install "twitchio<3.0" --force-reinstall
 win_venv\Scripts\activate
 python app.py
 

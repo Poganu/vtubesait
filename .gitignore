@@ -18,3 +18,4 @@ config.txt
 config.py
 virtualenv.pyz
 config.yml
+.tio.tokens.json
